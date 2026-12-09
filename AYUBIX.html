@@ -1,0 +1,1099 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ToolBazaar - Free Online Tools</title>
+
+    <!-- External Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="script.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --background: #f5f7ff;
+            --card: #ffffff;
+            --text: #172033;
+            --secondary: #64748b;
+            --border: #dce1eb;
+        }
+
+        body.dark {
+            --background: #0f172a;
+            --card: #1e293b;
+            --text: #f8fafc;
+            --secondary: #b5c0d1;
+            --border: #475569;
+        }
+
+        body {
+            background: var(--background);
+            color: var(--text);
+            transition: 0.3s;
+        }
+
+        /* Navigation Bar */
+
+        header {
+            background: var(--card);
+            padding: 20px 7%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        nav {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            color: var(--text);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        nav a:hover {
+            color: var(--primary);
+        }
+
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 20px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        button:hover {
+            background: #4f46e5;
+        }
+
+        /* Hero Section */
+
+        .hero {
+            text-align: center;
+            padding: 85px 20px;
+            background: linear-gradient(135deg, #4338ca, #9333ea);
+            color: white;
+        }
+
+        .hero h1 {
+            font-size: clamp(32px, 5vw, 52px);
+            margin-bottom: 20px;
+        }
+
+        .hero p {
+            font-size: 18px;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        .search-box {
+            width: 100%;
+            max-width: 550px;
+            padding: 18px;
+            border: none;
+            border-radius: 12px;
+            outline: none;
+            font-size: 17px;
+            background: white;
+            color: #172033;
+        }
+
+        /* Tools Section */
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 45px auto;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 32px;
+        }
+
+        .categories {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 35px;
+        }
+
+        .categories button {
+            background: var(--card);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .categories button.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 25px;
+        }
+
+        .tool-card {
+            background: var(--card);
+            padding: 30px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            box-shadow: 0 5px 15px #00000008;
+            transition: 0.3s;
+        }
+
+        .tool-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px #00000015;
+        }
+
+        .tool-icon {
+            font-size: 42px;
+            margin-bottom: 18px;
+        }
+
+        .tool-card h2 {
+            font-size: 22px;
+            margin-bottom: 12px;
+        }
+
+        .tool-card p {
+            color: var(--secondary);
+            line-height: 1.6;
+            margin-bottom: 20px;
+            min-height: 52px;
+        }
+
+        .tool-card button {
+            width: 100%;
+        }
+
+        /* Tool Popup */
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.65);
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: var(--card);
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 30px;
+            border-radius: 15px;
+            position: relative;
+        }
+
+        .modal-content h2 {
+            margin: 15px 0 25px;
+        }
+
+        .close {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: transparent;
+            color: var(--text);
+            font-size: 25px;
+            padding: 5px 10px;
+        }
+
+        input, select {
+            width: 100%;
+            margin: 12px 0;
+            padding: 13px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--background);
+            color: var(--text);
+            font-size: 16px;
+        }
+
+        .result {
+            margin-top: 20px;
+            color: var(--primary);
+            font-size: 20px;
+            overflow-wrap: anywhere;
+            font-weight: bold;
+        }
+
+        #qrcode {
+            margin: 20px auto;
+            width: fit-content;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        /* About Section */
+
+        .about {
+            background: var(--card);
+            padding: 50px 20px;
+            text-align: center;
+            margin-top: 50px;
+        }
+
+        .about p {
+            max-width: 750px;
+            margin: 15px auto;
+            line-height: 1.8;
+            color: var(--secondary);
+        }
+
+        .features {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        /* Footer */
+
+        footer {
+            background: #0f172a;
+            color: white;
+            text-align: center;
+            padding: 30px;
+        }
+
+        footer p {
+            margin: 10px 0;
+        }
+
+        @media (max-width: 600px) {
+            header {
+                justify-content: center;
+            }
+
+            nav {
+                gap: 15px;
+                justify-content: center;
+            }
+
+            .hero {
+                padding: 55px 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+
+    <header>
+        <div class="logo">⚡ ToolBazaar</div>
+
+        <nav>
+            <a href="#">Home</a>
+            <a href="#tools">All Tools</a>
+            <a href="#about">About</a>
+
+            <button onclick="toggleTheme()">
+                🌙 Theme
+            </button>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+
+    <section class="hero">
+
+        <h1>Every Tool. One Platform.</h1>
+
+        <p>
+            Free, fast and easy online tools for your everyday needs.
+            <br>
+            No registration required.
+        </p>
+
+        <input
+            type="search"
+            class="search-box"
+            id="search"
+            placeholder="Search for a tool..."
+            oninput="filterTools()"
+        >
+
+    </section>
+
+    <!-- Tools Section -->
+
+    <section class="container" id="tools">
+
+        <h1 class="section-title">Explore Our Tools</h1>
+
+        <div class="categories">
+
+            <button class="active"
+                onclick="setCategory('all', this)">
+                All Tools
+            </button>
+
+            <button onclick="setCategory('pdf', this)">
+                PDF Tools
+            </button>
+
+            <button onclick="setCategory('image', this)">
+                Image Tools
+            </button>
+
+            <button onclick="setCategory('qr', this)">
+                QR Tools
+            </button>
+
+            <button onclick="setCategory('calculator', this)">
+                Calculators
+            </button>
+
+        </div>
+
+        <div class="tools-grid">
+
+            <!-- Image to PDF -->
+
+            <div class="tool-card" data-category="pdf">
+
+                <div class="tool-icon">📄</div>
+
+                <h2>Image to PDF</h2>
+
+                <p>Convert JPG and PNG images into a PDF document.</p>
+
+                <button onclick="openTool('imagepdf')">
+                    Use Tool
+                </button>
+
+            </div>
+
+            <!-- PDF Merger -->
+
+            <div class="tool-card" data-category="pdf">
+
+                <div class="tool-icon">📑</div>
+
+                <h2>Merge PDF</h2>
+
+                <p>Combine multiple PDF files into one PDF document.</p>
+
+                <button onclick="openTool('mergepdf')">
+                    Use Tool
+                </button>
+
+            </div>
+
+            <!-- QR Code Generator -->
+
+            <div class="tool-card" data-category="qr">
+
+                <div class="tool-icon">🔳</div>
+
+                <h2>QR Code Generator</h2>
+
+                <p>Create QR codes for website links and text.</p>
+
+                <button onclick="openTool('qr')">
+                    Use Tool
+                </button>
+
+            </div>
+
+            <!-- Image Compressor -->
+
+            <div class="tool-card" data-category="image">
+
+                <div class="tool-icon">🖼️</div>
+
+                <h2>Image Compressor</h2>
+
+                <p>Reduce image file size using adjustable quality.</p>
+
+                <button onclick="openTool('compress')">
+                    Use Tool
+                </button>
+
+            </div>
+
+            <!-- Calculator -->
+
+            <div class="tool-card" data-category="calculator">
+
+                <div class="tool-icon">🧮</div>
+
+                <h2>Calculator</h2>
+
+                <p>Perform basic mathematical calculations instantly.</p>
+
+                <button onclick="openTool('calculator')">
+                    Use Tool
+                </button>
+
+            </div>
+
+            <!-- Percentage Calculator -->
+
+            <div class="tool-card" data-category="calculator">
+
+                <div class="tool-icon">%</div>
+
+                <h2>Percentage Calculator</h2>
+
+                <p>Calculate marks, scores and percentages easily.</p>
+
+                <button onclick="openTool('percentage')">
+                    Use Tool
+                </button>
+
+            </div>
+
+        </div>
+
+        <p id="noResults" style="display:none; text-align:center;">
+            No matching tools found.
+        </p>
+
+    </section>
+
+    <!-- Tool Popup -->
+
+    <div class="modal" id="modal">
+
+        <div class="modal-content">
+
+            <button class="close" onclick="closeTool()">
+                &times;
+            </button>
+
+            <h2 id="toolTitle"></h2>
+
+            <div id="toolBody"></div>
+
+            <div class="result" id="result" aria-live="polite"></div>
+
+        </div>
+
+    </div>
+
+    <!-- About Section -->
+
+    <section class="about" id="about">
+
+        <h1>Why Choose ToolBazaar?</h1>
+
+        <p>
+            ToolBazaar is an all-in-one online platform that provides
+            useful digital tools for students, professionals,
+            developers and everyday users.
+        </p>
+
+        <div class="features">
+
+            <div>⚡ Fast Processing</div>
+            <div>🔒 Local File Processing</div>
+            <div>💰 Free Tools</div>
+            <div>📱 Mobile Friendly</div>
+
+        </div>
+
+    </section>
+
+    <!-- Footer -->
+
+    <footer>
+
+        <h2>⚡ ToolBazaar</h2>
+
+        <p>Making everyday tasks easier.</p>
+
+        <p>Designed by Ayush Bansal</p>
+
+        <p>&copy; 2026 ToolBazaar. All Rights Reserved.</p>
+
+    </footer>
+
+    <!-- JavaScript -->
+
+    <script>
+
+        const $ = id => document.getElementById(id);
+
+        let currentCategory = "all";
+
+        // Dark Mode
+
+        function toggleTheme() {
+            document.body.classList.toggle("dark");
+        }
+
+        // Category Filter
+
+        function setCategory(category, button) {
+
+            currentCategory = category;
+
+            document.querySelectorAll(".categories button")
+                .forEach(btn => btn.classList.remove("active"));
+
+            button.classList.add("active");
+
+            filterTools();
+        }
+
+        // Search Tools
+
+        function filterTools() {
+
+            const search = $("search").value.toLowerCase();
+
+            let visible = 0;
+
+            document.querySelectorAll(".tool-card")
+                .forEach(card => {
+
+                    const matchesSearch =
+                        card.innerText.toLowerCase().includes(search);
+
+                    const matchesCategory =
+                        currentCategory === "all" ||
+                        card.dataset.category === currentCategory;
+
+                    const show = matchesSearch && matchesCategory;
+
+                    card.style.display = show ? "" : "none";
+
+                    if (show) visible++;
+
+                });
+
+            $("noResults").style.display =
+                visible === 0 ? "block" : "none";
+        }
+
+        // Show Result
+
+        function showResult(message) {
+            $("result").textContent = message;
+        }
+
+        // Open Tools
+
+        function openTool(tool) {
+
+            $("modal").style.display = "flex";
+
+            $("result").textContent = "";
+
+            let title = "";
+            let content = "";
+
+            if (tool === "imagepdf") {
+
+                title = "Image to PDF";
+
+                content = `
+                    <p>Select JPG or PNG images.</p>
+
+                    <input type="file" id="images"
+                        accept="image/jpeg,image/png" multiple>
+
+                    <button onclick="imageToPDF()">
+                        Convert to PDF
+                    </button>
+                `;
+
+            }
+
+            else if (tool === "mergepdf") {
+
+                title = "Merge PDF";
+
+                content = `
+                    <p>Select two or more PDF files.</p>
+
+                    <input type="file" id="pdfFiles"
+                        accept=".pdf,application/pdf" multiple>
+
+                    <button onclick="mergePDF()">
+                        Merge PDF Files
+                    </button>
+                `;
+
+            }
+
+            else if (tool === "qr") {
+
+                title = "QR Code Generator";
+
+                content = `
+                    <input type="text" id="qrText"
+                        placeholder="Enter text or website URL">
+
+                    <button onclick="generateQR()">
+                        Generate QR Code
+                    </button>
+
+                    <div id="qrcode"></div>
+
+                    <button onclick="saveQR()">
+                        Save QR Code
+                    </button>
+                `;
+
+            }
+
+            else if (tool === "compress") {
+
+                title = "Image Compressor";
+
+                content = `
+                    <input type="file" id="imageFile"
+                        accept="image/jpeg,image/png,image/webp">
+
+                    <label>Image Quality (10% - 90%)</label>
+
+                    <input type="range" id="quality"
+                        min="10" max="90" value="60"
+                        oninput="$('qualityValue').textContent=this.value+'%'">
+
+                    <p id="qualityValue">60%</p>
+
+                    <br>
+
+                    <button onclick="compressImage()">
+                        Compress Image
+                    </button>
+                `;
+
+            }
+
+            else if (tool === "calculator") {
+
+                title = "Basic Calculator";
+
+                content = `
+                    <input type="number" id="num1"
+                        placeholder="First number">
+
+                    <select id="operation">
+                        <option value="+">Addition (+)</option>
+                        <option value="-">Subtraction (-)</option>
+                        <option value="*">Multiplication (×)</option>
+                        <option value="/">Division (÷)</option>
+                        <option value="%">Remainder (%)</option>
+                    </select>
+
+                    <input type="number" id="num2"
+                        placeholder="Second number">
+
+                    <button onclick="calculate()">
+                        Calculate
+                    </button>
+                `;
+
+            }
+
+            else if (tool === "percentage") {
+
+                title = "Percentage Calculator";
+
+                content = `
+                    <input type="number" id="obtained"
+                        placeholder="Obtained marks">
+
+                    <input type="number" id="total"
+                        placeholder="Total marks">
+
+                    <button onclick="percentage()">
+                        Calculate Percentage
+                    </button>
+                `;
+
+            }
+
+            $("toolTitle").textContent = title;
+            $("toolBody").innerHTML = content;
+        }
+
+        // Close Popup
+
+        function closeTool() {
+            $("modal").style.display = "none";
+        }
+
+        window.addEventListener("keydown", event => {
+            if (event.key === "Escape") closeTool();
+        });
+
+        $("modal").addEventListener("click", event => {
+            if (event.target === $("modal")) closeTool();
+        });
+
+        // Save Generated Files
+
+        function saveFile(blob, name) {
+
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement("a");
+
+            link.href = url;
+            link.download = name;
+
+            document.body.appendChild(link);
+
+            link.click();
+            link.remove();
+
+            setTimeout(() => URL.revokeObjectURL(url), 3000);
+        }
+
+        // Image to PDF Converter
+
+        async function imageToPDF() {
+
+            const files = $("images").files;
+
+            if (!files.length) {
+                return showResult("Please select images.");
+            }
+
+            try {
+
+                showResult("Processing...");
+
+                const pdf = await PDFLib.PDFDocument.create();
+
+                for (const file of files) {
+
+                    const bytes = await file.arrayBuffer();
+
+                    let image;
+
+                    if (file.type === "image/png") {
+                        image = await pdf.embedPng(bytes);
+                    } else {
+                        image = await pdf.embedJpg(bytes);
+                    }
+
+                    const page = pdf.addPage([595, 842]);
+
+                    const size = image.scaleToFit(555, 802);
+
+                    page.drawImage(image, {
+                        x: (595 - size.width) / 2,
+                        y: (842 - size.height) / 2,
+                        width: size.width,
+                        height: size.height
+                    });
+
+                }
+
+                const bytes = await pdf.save();
+
+                saveFile(
+                    new Blob([bytes], { type: "application/pdf" }),
+                    "ToolBazaar.pdf"
+                );
+
+                showResult("PDF created successfully!");
+
+            } catch (error) {
+
+                showResult("Conversion failed. Check your images.");
+
+            }
+        }
+
+        // Merge PDF
+
+        async function mergePDF() {
+
+            const files = $("pdfFiles").files;
+
+            if (files.length < 2) {
+                return showResult("Select at least two PDF files.");
+            }
+
+            try {
+
+                showResult("Merging PDFs...");
+
+                const merged = await PDFLib.PDFDocument.create();
+
+                for (const file of files) {
+
+                    const pdf = await PDFLib.PDFDocument.load(
+                        await file.arrayBuffer()
+                    );
+
+                    const pages = await merged.copyPages(
+                        pdf,
+                        pdf.getPageIndices()
+                    );
+
+                    pages.forEach(page => merged.addPage(page));
+
+                }
+
+                const bytes = await merged.save();
+
+                saveFile(
+                    new Blob([bytes], { type: "application/pdf" }),
+                    "ToolBazaar-Merged.pdf"
+                );
+
+                showResult("PDF files merged successfully!");
+
+            } catch (error) {
+
+                showResult("Unable to merge these PDF files.");
+
+            }
+        }
+
+        // QR Code Generator
+
+        function generateQR() {
+
+            const text = $("qrText").value.trim();
+
+            if (!text) {
+                return showResult("Please enter text or URL.");
+            }
+
+            $("qrcode").innerHTML = "";
+
+            try {
+
+                new QRCode($("qrcode"), {
+                    text: text,
+                    width: 200,
+                    height: 200
+                });
+
+                showResult("QR Code generated!");
+
+            } catch (error) {
+
+                showResult("Unable to generate QR code. Try shorter text.");
+
+            }
+        }
+
+        function saveQR() {
+
+            const canvas = $("qrcode").querySelector("canvas");
+
+            if (!canvas) {
+                return showResult("Generate a QR code first.");
+            }
+
+            const output = document.createElement("canvas");
+
+            output.width = canvas.width + 40;
+            output.height = canvas.height + 40;
+
+            const ctx = output.getContext("2d");
+
+            ctx.fillStyle = "white";
+            ctx.fillRect(0, 0, output.width, output.height);
+            ctx.drawImage(canvas, 20, 20);
+
+            output.toBlob(blob => {
+
+                if (blob) saveFile(blob, "ToolBazaar-QR.png");
+
+            }, "image/png");
+        }
+
+        // Image Compressor
+
+        function compressImage() {
+
+            const file = $("imageFile").files[0];
+
+            const quality = Number($("quality").value) / 100;
+
+            if (!file) {
+                return showResult("Please select an image.");
+            }
+
+            const image = new Image();
+
+            const url = URL.createObjectURL(file);
+
+            image.onload = function () {
+
+                try {
+
+                    const canvas = document.createElement("canvas");
+
+                    canvas.width = image.width;
+                    canvas.height = image.height;
+
+                    const ctx = canvas.getContext("2d");
+
+                    ctx.fillStyle = "white";
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                    ctx.drawImage(image, 0, 0);
+
+                    canvas.toBlob(blob => {
+
+                        if (!blob) {
+                            return showResult("Compression failed.");
+                        }
+
+                        if (blob.size >= file.size) {
+                            return showResult(
+                                "The original is smaller. Try lower quality."
+                            );
+                        }
+
+                        saveFile(blob, "ToolBazaar-Compressed.jpg");
+
+                        showResult(
+                            "Original: " +
+                            (file.size / 1024).toFixed(2) +
+                            " KB | Compressed: " +
+                            (blob.size / 1024).toFixed(2) +
+                            " KB"
+                        );
+
+                    }, "image/jpeg", quality);
+
+                } finally {
+
+                    URL.revokeObjectURL(url);
+
+                }
+            };
+
+            image.onerror = function () {
+
+                URL.revokeObjectURL(url);
+
+                showResult("Unable to open image.");
+            };
+
+            image.src = url;
+        }
+
+        // Basic Calculator
+
+        function calculate() {
+
+            const a = $("num1").valueAsNumber;
+            const b = $("num2").valueAsNumber;
+
+            const operation = $("operation").value;
+
+            let answer;
+
+            if (!Number.isFinite(a) || !Number.isFinite(b)) {
+                return showResult("Enter both numbers.");
+            }
+
+            switch (operation) {
+
+                case "+":
+                    answer = a + b;
+                    break;
+
+                case "-":
+                    answer = a - b;
+                    break;
+
+                case "*":
+                    answer = a * b;
+                    break;
+
+                case "/":
+
+                    if (b === 0) {
+                        return showResult("Cannot divide by zero.");
+                    }
+
+                    answer = a / b;
+                    break;
+
+                case "%":
+
+                    if (b === 0) {
+                        return showResult("Cannot divide by zero.");
+                    }
+
+                    answer = a % b;
+                    break;
+            }
+
+            showResult("Answer = " + Number(answer.toPrecision(12)));
+        }
+
+        // Percentage Calculator
+
+        function percentage() {
+
+            const obtained = $("obtained").valueAsNumber;
+            const total = $("total").valueAsNumber;
+
+            if (
+                !Number.isFinite(obtained) ||
+                !Number.isFinite(total) ||
+                total <= 0 ||
+                obtained < 0 ||
+                obtained > total
+            ) {
+                return showResult("Please enter valid marks.");
+            }
+
+            const answer = (obtained / total) * 100;
+
+            showResult("Percentage = " + answer.toFixed(2) + "%");
+        }
+
+    </script>
+
+</body>
+</html>
